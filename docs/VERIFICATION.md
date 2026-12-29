@@ -43,6 +43,6 @@
 ## 4. 已修掉的文档 / 仓库层问题
 
 1. `application-dev.yml` 与 README 中的真实 MySQL 密码 → 环境变量 `${SKY_DB_PASSWORD:}`；文档改为占位说明。
-2. README / 子 README / SQL 注释中的本机绝对路径（`D:\Word\...`、`C:\Program Files\...`）→ 相对路径或 PATH 中的命令。
+2. README / 子 README / SQL 注释中的本机绝对路径（项目目录、MySQL 安装目录等）→ 相对路径或 PATH 中的命令。
 3. `INTERVIEW.md`（面试材料）从未入库：已加入 `.gitignore`，`git add -A` 不会带上它。
 4. 补齐 `docs/`（架构 / 接口契约 / 验收 / 实测）与 25 题导诊评测集 + 评测脚本。
