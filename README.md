@@ -8,7 +8,7 @@ consult-vue（Vue3 + JS + Element Plus）
    │ fetch + SSE（带 authentication header）
 consult-server（Spring Boot 2.7.3 多模块，JWT、业务数据、SseEmitter 转发）
    │ OkHttp 流式，Header X-Internal-Token
-consult-agent（FastAPI + LangChain v1 create_agent + LangGraph SqliteSaver）
+consult-agent（FastAPI + LangChain v1 create_agent + LangGraph AsyncSqliteSaver）
    │ @tool → /internal/tools/*
 MySQL consult_db ／ Milvus consult_knowledge ／ SQLite app/data/consult.db（会话记忆）
 ```
@@ -55,7 +55,7 @@ $mysql = 'mysql'   # 确保 mysql 客户端在 PATH 中，或写成你的完整�
 ```
 
 - `schema.sql`：15 张表（employee/patient/department/doctor/doctor_schedule/his_schedule_change/consultation_session/consultation_message/triage_record/appointment/knowledge_doc/knowledge_chunk/llm_model/prompt_config/audit_log）。
-- `data.sql`：8 个科室、10 名医生、**近 7 天** am/pm 排班与号源、3 条 HIS 停诊/加号、2 名患者、2 个员工、10 篇知识文档、3 条提示词、2 个模型配置。可重复执行（先 TRUNCATE 再插入）。
+- `data.sql`：8 个科室、10 名医生、**近 7 天** am/pm 排班与号源、3 条 HIS 停诊/加号、2 名患者、11 个员工账号（1 个 admin + 10 个由 doctor 表派生的医生账号）、10 篇知识文档、3 条提示词、2 个模型配置。可重复执行（先 TRUNCATE 再插入）。
 - **排班日期只在导入那一刻新鲜**：`data.sql` 里的 `CURDATE()` 是求值一次的，导入后过几天就会全部落到过去日期，问诊会回答「今天没有号源」。届时执行下面的刷新脚本即可（可反复执行，不会动已有预约）：
 
 ```powershell

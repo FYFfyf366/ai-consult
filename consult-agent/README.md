@@ -1,6 +1,6 @@
 # consult-agent（医疗导诊 Agent）
 
-FastAPI + LangChain v1（`create_agent` / `init_chat_model` / `@tool`）+ LangGraph `SqliteSaver` + Milvus RAG。
+FastAPI + LangChain v1（`create_agent` / `init_chat_model` / `@tool`）+ LangGraph `AsyncSqliteSaver` + Milvus RAG。
 所有科室、医生、排班、号源、停诊、预约信息都来自业务后端 `/internal/tools/*` 的真实数据；
 模型未配置或调用失败时只返回明确的失败说明，**不会编造任何医疗结论**。
 
@@ -10,14 +10,14 @@ FastAPI + LangChain v1（`create_agent` / `init_chat_model` / `@tool`）+ LangGr
 consult-agent/
   app/main.py                  FastAPI 入口（/api/v1/health）
   app/api/v1/consult.py        流式问诊 / 会话历史 / 知识库重建
-  app/agents/consult_agent.py  create_agent + SqliteSaver + 默认系统提示词 + SSE 事件
+  app/agents/consult_agent.py  create_agent + AsyncSqliteSaver + 默认系统提示词 + SSE 事件
   app/tools/backend_tools.py   @tool（httpx.AsyncClient 调后端，X-Internal-Token，10s 超时）
   app/rag/milvus_store.py      Milvus consult_knowledge + DashScope text-embedding-v3
   app/models/schemas.py        出入参与后端数据形状
   app/common/config.py         .env 配置
   app/common/logger.py         日志 + 手机号/身份证/过敏史脱敏
   scripts/ingest_knowledge.py  已发布知识文档 -> 分片 -> Milvus
-  app/data/consult.db          SqliteSaver 会话库（首次启动自动创建）
+  app/data/consult.db          AsyncSqliteSaver 会话库（首次启动自动创建）
 ```
 
 ## 2. 启动
