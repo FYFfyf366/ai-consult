@@ -1,0 +1,95 @@
+# AI 智能问诊系统 —— 生产环境 nginx 配置示例
+#
+# 前提：
+#   1. 前端执行 `npm run build`，把 dist/ 目录部署到站点根目录；
+#   2. 后端 sky-server 监听 127.0.0.1:8090，流式问诊接口为 POST /user/consult/stream，
+#      服务端 SseEmitter 的 stream-timeout = 300000ms（300s）；
+#   3. 前端 .env.production 的 VITE_API_BASE_URL=/api，nginx 把 /api 前缀去掉后转发给后端。
+#
+# SSE（text/event-stream）是本项目最容易配错的地方，重点看 /api/ 段落里的缓冲与超时设置。
+
+server {
+    listen 80;
+    server_name consult.example.com;
+
+    # ---- 前端静态资源（Vue Router 使用 history 模式，需要回退到 index.html）----
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # 静态资源强缓存（index.html 不缓存，保证发版后立刻生效）
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    location /assets/ {
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800";
+    }
+
+    # ---- 后端接口反向代理 ----
+    location /api/ {
+        # 去掉 /api 前缀：/api/user/consult/stream -> /user/consult/stream
+        proxy_pass http://127.0.0.1:8090/;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 关闭请求/响应缓冲，SSE 的每个 token 才会立即下发给浏览器
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_cache off;
+
+        # 关键：不能超出后端 stream-timeout(300000ms)，否则长回答会被 nginx 提前切断
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+
+        # SSE 不能被 gzip 压缩（压缩会缓存整个响应体，流式效果消失）
+        gzip off;
+
+        # 分块传输，配合关闭缓冲
+        chunked_transfer_encoding on;
+
+        # 兜底：即使上游返回 X-Accel-Buffering，nginx 也不缓冲
+        proxy_set_header Connection "";
+        add_header X-Accel-Buffering no;
+
+        # 普通 JSON 接口（非流式）也走这里，超时放宽到 300s 对它们无副作用
+    }
+
+    # 如果只希望流式接口单独放宽参数，可以再补一条更精确的匹配（nginx 取最长前缀匹配）：
+    location /api/user/consult/stream {
+        proxy_pass http://127.0.0.1:8090/user/consult/stream;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_cache off;
+        gzip off;
+        chunked_transfer_encoding on;
+        add_header X-Accel-Buffering no;
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
+}
+
+# 排查清单（出现「回答空白 / 等很久才一次性出现 / 中途断流」时逐条核对）：
+#   1. proxy_buffering off; 是否生效（可对比响应头有没有 X-Accel-Buffering: no）；
+#   2. proxy_read_timeout 是否 >= 300s；
+#   3. 全局 gzip on; 时必须在 /api/ 里 gzip off;；
+#   4. 前端 fetch 需要带 Accept: text/event-stream（本项目已带），
+#      后端异常时返回的是 HTTP 200 + Result JSON，前端已校验 Content-Type 并提示 msg。

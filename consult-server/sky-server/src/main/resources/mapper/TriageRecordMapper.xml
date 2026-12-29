@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.TriageRecordMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.TriageRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into triage_record (session_key, patient_id, symptoms_json, duration_text, severity, red_flag,
+                                   recommended_department_id, recommended_department_name, recommended_level,
+                                   explanation, model_used, create_time)
+        values (#{sessionKey}, #{patientId}, #{symptomsJson}, #{durationText}, #{severity}, #{redFlag},
+                #{recommendedDepartmentId}, #{recommendedDepartmentName}, #{recommendedLevel},
+                #{explanation}, #{modelUsed}, #{createTime})
+    </insert>
+
+    <delete id="deleteBySessionKey">
+        delete from triage_record where session_key = #{sessionKey}
+    </delete>
+
+</mapper>

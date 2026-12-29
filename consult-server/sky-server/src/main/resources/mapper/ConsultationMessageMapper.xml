@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.ConsultationMessageMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.ConsultationMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into consultation_message (session_key, role, content, intent, tool_calls_json,
+                                          retrieved_sources_json, model_used, create_time)
+        values (#{sessionKey}, #{role}, #{content}, #{intent}, #{toolCallsJson},
+                #{retrievedSourcesJson}, #{modelUsed}, #{createTime})
+    </insert>
+
+    <delete id="deleteBySessionKey">
+        delete from consultation_message where session_key = #{sessionKey}
+    </delete>
+
+    <select id="listBySessionKey" resultType="com.sky.vo.ConsultationMessageVO">
+        select id, session_key, role, content, intent, tool_calls_json, retrieved_sources_json, model_used, create_time
+        from consultation_message
+        where session_key = #{sessionKey}
+        order by id asc
+    </select>
+
+</mapper>

@@ -1,0 +1,55 @@
+# ================= 面试/个人材料（不参与公开仓库） =================
+INTERVIEW.md
+
+# ================= 密钥/本地配置（绝不入库） =================
+.env
+.env.local
+*.local
+
+# ================= Java / Maven =================
+target/
+*.jar
+*.war
+*.class
+.mvn/
+!.mvn/wrapper/maven-wrapper.properties
+
+# ================= Node / Vite =================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ================= Python =================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ================= 运行期产物 =================
+consult-agent/logs/
+consult-agent/app/data/*.db
+consult-agent/app/data/*.db-shm
+consult-agent/app/data/*.db-wal
+
+# ================= IDE =================
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# ================= 系统 =================
+Thumbs.db
+.DS_Store
+desktop.ini

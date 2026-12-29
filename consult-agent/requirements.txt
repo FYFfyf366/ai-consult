@@ -1,0 +1,28 @@
+# 依赖全部加上界，避免 `pip install -r` 在不同时间装出行为不一致的版本。
+# 安装：.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# ---------- Web 服务 ----------
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic>=2.8.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+httpx>=0.27.0,<1.0.0
+
+# ---------- LangChain v1（create_agent / init_chat_model / @tool）----------
+langchain>=1.2.3,<2.0.0
+langchain-core>=1.0.0,<2.0.0
+langchain-openai>=1.0.0,<2.0.0
+openai>=1.60.0,<4.0.0
+
+# ---------- LangGraph 会话记忆（AsyncSqliteSaver）----------
+langgraph>=1.0.0,<2.0.0
+langgraph-checkpoint-sqlite>=3.0.0,<4.0.0
+aiosqlite>=0.20.0,<1.0.0
+
+# ---------- 向量库 ----------
+# embedding 走 DashScope 的 OpenAI 兼容 HTTP 接口（httpx 直连），不需要 dashscope SDK
+pymilvus>=2.4.0,<4.0.0
+
+# ---------- 测试（开发依赖，生产镜像可不装）----------
+# 异步用例使用 anyio 自带的 pytest 插件（anyio 随 langchain 一起安装），不需要 pytest-asyncio
+pytest>=8.0.0,<10.0.0

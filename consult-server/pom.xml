@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <version>2.7.3</version>
+    </parent>
+    <groupId>com.sky</groupId>
+    <artifactId>consult-server</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>consult-server</name>
+    <description>AI 智能问诊系统业务后端（沿用 sky-take-out 多模块风格）</description>
+
+    <modules>
+        <module>sky-common</module>
+        <module>sky-pojo</module>
+        <module>sky-server</module>
+    </modules>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <!--
+          用 release 而不是只写 source/target：IDEA 常常把项目 SDK 设成 JDK 21（见 .idea/misc.xml），
+          只写 source/target 时 javac 用的是 21 的 API 签名，代码里若不小心用了 JDK 9+ 的 API
+          编译能过、拿 JDK 17/8 运行时才会 NoSuchMethodError。release 8 同时锁死语言级别和 API 面。
+          （JDK 21 的 javac 仍然支持 release 8。）
+        -->
+        <maven.compiler.release>8</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!--
+          Lombok 版本必须覆盖：spring-boot-starter-parent:2.7.3 默认给的是 1.18.24，
+          而 1.18.24 不支持 JDK 21 的 javac，注解处理阶段会直接崩：
+            java.lang.NoSuchFieldError: Class com.sun.tools.javac.tree.JCTree$JCImport
+              does not have member field 'com.sun.tools.javac.tree.JCTree qualid'
+          IDEA 把项目 SDK 设成 JDK 21（见 .idea/misc.xml 的 ms-21）时就会踩到，
+          即使 maven.compiler.target=1.8 也没用——javac 用的是 21 的。
+          1.18.30 起支持 JDK 21，这里固定到 1.18.34（本地仓库已缓存，可离线构建）。
+        -->
+        <lombok.version>1.18.34</lombok.version>
+        <mybatis.spring>2.2.0</mybatis.spring>
+        <!-- 固定到 1.2.83：修复 autotype 反序列化漏洞（1.2.76 存在 RCE 风险） -->
+        <fastjson>1.2.83</fastjson>
+        <druid>1.2.1</druid>
+        <pagehelper>1.3.0</pagehelper>
+        <knife4j>3.0.2</knife4j>
+        <aspectj>1.9.4</aspectj>
+        <jjwt>0.9.1</jjwt>
+        <jaxb-api>2.3.1</jaxb-api>
+        <mysql.connector>8.0.33</mysql.connector>
+        <okhttp>4.9.3</okhttp>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 统一管理内部模块版本 -->
+            <dependency>
+                <groupId>com.sky</groupId>
+                <artifactId>sky-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sky</groupId>
+                <artifactId>sky-pojo</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mybatis.spring.boot</groupId>
+                <artifactId>mybatis-spring-boot-starter</artifactId>
+                <version>${mybatis.spring}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-starter</artifactId>
+                <version>${druid}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.pagehelper</groupId>
+                <artifactId>pagehelper-spring-boot-starter</artifactId>
+                <version>${pagehelper}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-spring-boot-starter</artifactId>
+                <version>${knife4j}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.aspectj</groupId>
+                <artifactId>aspectjrt</artifactId>
+                <version>${aspectj}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.aspectj</groupId>
+                <artifactId>aspectjweaver</artifactId>
+                <version>${aspectj}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt</artifactId>
+                <version>${jjwt}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb-api}</version>
+            </dependency>
+
+            <!-- MySQL 驱动：本地仓库已缓存 8.0.33，固定版本避免额外下载 -->
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.connector}</version>
+            </dependency>
+
+            <!-- OkHttp：用于流式读取 Agent 的 SSE 输出 -->
+            <dependency>
+                <groupId>com.squareup.okhttp3</groupId>
+                <artifactId>okhttp</artifactId>
+                <version>${okhttp}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

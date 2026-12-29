@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DepartmentMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.Department" useGeneratedKeys="true" keyProperty="id">
+        insert into department (name, code, location, description, sort, status, create_time, update_time)
+        values (#{name}, #{code}, #{location}, #{description}, #{sort}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Department">
+        update department
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from department where id = #{id}
+    </delete>
+
+    <select id="list" resultType="com.sky.entity.Department">
+        select * from department
+        <where>
+            <!-- escape '!' 配合 Service 层的 SqlUtil.escapeLike，避免用户输入的 % _ 变成通配符 -->
+            <if test="keyword != null and keyword != ''">
+                and (name like concat('%', #{keyword}, '%') escape '!'
+                     or description like concat('%', #{keyword}, '%') escape '!'
+                     or code like concat('%', #{keyword}, '%') escape '!')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by sort asc, id asc
+    </select>
+
+    <select id="pageQuery" resultType="com.sky.entity.Department">
+        select * from department
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%') escape '!'
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by sort asc, id asc
+    </select>
+
+</mapper>

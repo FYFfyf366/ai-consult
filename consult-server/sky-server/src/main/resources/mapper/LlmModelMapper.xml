@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.LlmModelMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.LlmModel" useGeneratedKeys="true" keyProperty="id">
+        insert into llm_model (name, provider, base_url, api_key, model_name, enabled, priority, create_time)
+        values (#{name}, #{provider}, #{baseUrl}, #{apiKey}, #{modelName}, #{enabled}, #{priority}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.LlmModel">
+        update llm_model
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="provider != null">provider = #{provider},</if>
+            <if test="baseUrl != null">base_url = #{baseUrl},</if>
+            <if test="apiKey != null">api_key = #{apiKey},</if>
+            <if test="modelName != null">model_name = #{modelName},</if>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="priority != null">priority = #{priority},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from llm_model where id = #{id}
+    </delete>
+
+    <select id="listAll" resultType="com.sky.entity.LlmModel">
+        select * from llm_model order by priority asc, id asc
+    </select>
+
+    <select id="listEnabled" resultType="com.sky.entity.LlmModel">
+        select * from llm_model where enabled = 1 order by priority asc, id asc
+    </select>
+
+</mapper>

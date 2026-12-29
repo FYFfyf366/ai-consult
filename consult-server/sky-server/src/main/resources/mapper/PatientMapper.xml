@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.PatientMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.Patient" useGeneratedKeys="true" keyProperty="id">
+        insert into patient (phone, password, name, gender, birth_date, id_card,
+                             allergy_history, past_history, emergency_name, emergency_phone,
+                             create_time, update_time)
+        values (#{phone}, #{password}, #{name}, #{gender}, #{birthDate}, #{idCard},
+                #{allergyHistory}, #{pastHistory}, #{emergencyName}, #{emergencyPhone},
+                #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Patient">
+        update patient
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="allergyHistory != null">allergy_history = #{allergyHistory},</if>
+            <if test="pastHistory != null">past_history = #{pastHistory},</if>
+            <if test="emergencyName != null">emergency_name = #{emergencyName},</if>
+            <if test="emergencyPhone != null">emergency_phone = #{emergencyPhone},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

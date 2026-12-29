@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DoctorScheduleMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.DoctorSchedule" useGeneratedKeys="true" keyProperty="id">
+        insert into doctor_schedule (doctor_id, department_id, work_date, shift, start_time, end_time,
+                                     total_quota, remaining_quota, status, create_time, update_time)
+        values (#{doctorId}, #{departmentId}, #{workDate}, #{shift}, #{startTime}, #{endTime},
+                #{totalQuota}, #{remainingQuota}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.DoctorSchedule">
+        update doctor_schedule
+        <set>
+            <if test="doctorId != null">doctor_id = #{doctorId},</if>
+            <if test="departmentId != null">department_id = #{departmentId},</if>
+            <if test="workDate != null">work_date = #{workDate},</if>
+            <if test="shift != null">shift = #{shift},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="totalQuota != null">total_quota = #{totalQuota},</if>
+            <if test="remainingQuota != null">remaining_quota = #{remainingQuota},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from doctor_schedule where id = #{id}
+    </delete>
+
+    <!-- 乐观扣减号源：affected rows = 0 表示号源不足、已停诊或排班日期已过期 -->
+    <update id="deductQuota">
+        update doctor_schedule
+        set remaining_quota = remaining_quota - 1,
+            update_time = now()
+        where id = #{id}
+          and remaining_quota &gt; 0
+          and status = 1
+          and work_date &gt;= curdate()
+    </update>
+
+    <!-- 取消预约回补号源：不超过总号源 -->
+    <update id="restoreQuota">
+        update doctor_schedule
+        set remaining_quota = case when remaining_quota &lt; total_quota then remaining_quota + 1 else remaining_quota end,
+            update_time = now()
+        where id = #{id}
+    </update>
+
+    <sql id="scheduleColumns">
+        s.id, s.doctor_id, d.name as doctor_name, s.department_id, dep.name as department_name,
+        s.work_date, s.shift, s.start_time, s.end_time, s.total_quota, s.remaining_quota, s.status
+    </sql>
+
+    <select id="list" resultType="com.sky.vo.ScheduleVO">
+        select
+        <include refid="scheduleColumns"/>
+        from doctor_schedule s
+        left join doctor d on s.doctor_id = d.id
+        left join department dep on s.department_id = dep.id
+        <where>
+            <if test="doctorId != null">
+                and s.doctor_id = #{doctorId}
+            </if>
+            <if test="departmentId != null">
+                and s.department_id = #{departmentId}
+            </if>
+            <if test="workDate != null">
+                and s.work_date = #{workDate}
+            </if>
+            <if test="shift != null and shift != ''">
+                and s.shift = #{shift}
+            </if>
+            <if test="status != null">
+                and s.status = #{status}
+            </if>
+        </where>
+        order by s.work_date asc, s.shift asc, s.doctor_id asc
+    </select>
+
+    <select id="pageQuery" resultType="com.sky.vo.ScheduleVO">
+        select
+        <include refid="scheduleColumns"/>
+        from doctor_schedule s
+        left join doctor d on s.doctor_id = d.id
+        left join department dep on s.department_id = dep.id
+        <where>
+            <if test="doctorId != null">
+                and s.doctor_id = #{doctorId}
+            </if>
+            <if test="departmentId != null">
+                and s.department_id = #{departmentId}
+            </if>
+            <if test="date != null">
+                and s.work_date = #{date}
+            </if>
+            <if test="shift != null and shift != ''">
+                and s.shift = #{shift}
+            </if>
+        </where>
+        order by s.work_date asc, s.shift asc, s.doctor_id asc
+    </select>
+
+</mapper>

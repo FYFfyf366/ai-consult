@@ -1,0 +1,77 @@
+server:
+  # 本地约定：8080 已被其他项目占用，故问诊后端默认起在 8090，可用环境变量 SERVER_PORT 覆盖
+  port: ${SERVER_PORT:8090}
+
+spring:
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  mvc:
+    # springfox(knife4j 3.0.2) 需要 ant 路径匹配策略
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  datasource:
+    druid:
+      driver-class-name: ${sky.datasource.driver-class-name}
+      url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${sky.datasource.username}
+      password: ${sky.datasource.password}
+      # 连接池参数：本地演示环境保持较小规模
+      initial-size: 2
+      min-idle: 2
+      max-active: 10
+      max-wait: 3000
+  redis:
+    # 注意：这里必须引用 sky.redis.*，不能写成 ${spring.redis.host}（自己引用自己会循环报错）
+    # 本机 Redis 未运行也不影响启动：项目不使用 Redis 存验证码/会话，仅保留依赖
+    host: ${sky.redis.host}
+    port: ${sky.redis.port}
+    password: ${sky.redis.password:}
+    database: ${sky.redis.database}
+    timeout: 2000
+    connect-timeout: 2000
+
+mybatis:
+  #mapper配置文件
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.sky.entity
+  configuration:
+    #开启驼峰命名
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com:
+      sky:
+        mapper: debug
+        service: info
+        controller: info
+        agent: debug
+    root: info
+
+sky:
+  jwt:
+    # 管理端 JWT 签名密钥：只从环境变量读取，不提供任何默认值（禁止把密钥写进代码库）
+    admin-secret-key: ${SKY_JWT_ADMIN_SECRET}
+    # 设置jwt过期时间（毫秒）
+    admin-ttl: 7200000
+    # 设置前端传递过来的令牌名称
+    admin-token-name: token
+    # 患者端 JWT 签名密钥：同样只从环境变量读取
+    user-secret-key: ${SKY_JWT_USER_SECRET}
+    user-ttl: 7200000
+    user-token-name: authentication
+  agent:
+    # 本地约定：Agent 服务起在 8010（8001 已被其他项目占用），可用环境变量 AGENT_BASE_URL 覆盖
+    base-url: ${AGENT_BASE_URL:http://127.0.0.1:8010}
+    # 后端与 Agent 之间的内部调用令牌：只从环境变量读取，不提供默认值
+    internal-token: ${SKY_INTERNAL_TOKEN}
+    # 建连/读超时（毫秒）
+    connect-timeout: 10000
+    read-timeout: 180000
+    # SseEmitter 超时（毫秒）
+    stream-timeout: 300000
+  cors:
+    # 允许跨域的前端来源白名单（逗号分隔），可用环境变量 SKY_CORS_ALLOWED_ORIGINS 覆盖
+    allowed-origins: ${SKY_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://localhost:5181}

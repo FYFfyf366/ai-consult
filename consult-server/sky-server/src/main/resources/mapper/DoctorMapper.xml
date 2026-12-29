@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.DoctorMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.Doctor" useGeneratedKeys="true" keyProperty="id">
+        insert into doctor (employee_id, name, department_id, title, specialty, introduction, avatar, status,
+                            create_time, update_time)
+        values (#{employeeId}, #{name}, #{departmentId}, #{title}, #{specialty}, #{introduction}, #{avatar}, #{status},
+                #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Doctor">
+        update doctor
+        <set>
+            <if test="employeeId != null">employee_id = #{employeeId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="departmentId != null">department_id = #{departmentId},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="specialty != null">specialty = #{specialty},</if>
+            <if test="introduction != null">introduction = #{introduction},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from doctor where id = #{id}
+    </delete>
+
+    <select id="list" resultType="com.sky.vo.DoctorVO">
+        select d.id, d.employee_id, d.name, d.department_id, dep.name as department_name,
+               d.title, d.specialty, d.introduction, d.avatar, d.status
+        from doctor d
+        left join department dep on d.department_id = dep.id
+        <where>
+            <if test="departmentId != null">
+                and d.department_id = #{departmentId}
+            </if>
+            <!-- escape '!' 配合 Service 层的 SqlUtil.escapeLike，避免用户输入的 % _ 变成通配符 -->
+            <if test="keyword != null and keyword != ''">
+                and (d.name like concat('%', #{keyword}, '%') escape '!'
+                     or d.specialty like concat('%', #{keyword}, '%') escape '!'
+                     or dep.name like concat('%', #{keyword}, '%') escape '!')
+            </if>
+            <if test="status != null">
+                and d.status = #{status}
+            </if>
+        </where>
+        order by d.department_id asc, d.id asc
+    </select>
+
+    <select id="pageQuery" resultType="com.sky.vo.DoctorVO">
+        select d.id, d.employee_id, d.name, d.department_id, dep.name as department_name,
+               d.title, d.specialty, d.introduction, d.avatar, d.status
+        from doctor d
+        left join department dep on d.department_id = dep.id
+        <where>
+            <if test="name != null and name != ''">
+                and (d.name like concat('%', #{name}, '%') escape '!'
+                     or d.specialty like concat('%', #{name}, '%') escape '!')
+            </if>
+            <if test="departmentId != null">
+                and d.department_id = #{departmentId}
+            </if>
+            <if test="status != null">
+                and d.status = #{status}
+            </if>
+        </where>
+        order by d.department_id asc, d.id asc
+    </select>
+
+</mapper>

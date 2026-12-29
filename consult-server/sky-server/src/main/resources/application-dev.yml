@@ -1,0 +1,29 @@
+# ============================================================
+# 本地开发（dev）profile —— 仅本地演示，禁止用于生产环境
+# 数据库密码不写在本文件里：启动前设置环境变量 SKY_DB_PASSWORD（未设置时为空，MySQL 会拒绝连接）。
+# 本文件里的 JWT 密钥、内部调用令牌是本地演示用的固定值，生产环境改用环境变量注入
+# （见 application.yml 里的 ${SKY_JWT_*} / ${SKY_INTERNAL_TOKEN}），并且不要把本文件部署到服务器上。
+# 默认 spring.profiles.active=dev，本地设置好 SKY_DB_PASSWORD 后直接启动即可。
+# ============================================================
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: consult_db
+    username: root
+    # 启动前设置环境变量 SKY_DB_PASSWORD；不要把真实密码写进本文件
+    password: ${SKY_DB_PASSWORD:}
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 11
+  jwt:
+    # 仅本地演示用的 JWT 密钥，禁止用于生产
+    admin-secret-key: consult-admin-secret-key-2026-sky-take-out-style
+    # 仅本地演示用的 JWT 密钥，禁止用于生产
+    user-secret-key: consult-patient-secret-key-2026-sky-take-out-style
+  agent:
+    # 仅本地演示用的内部调用令牌（需与 consult-agent 侧保持一致），禁止用于生产
+    internal-token: consult-internal-2026

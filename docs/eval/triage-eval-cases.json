@@ -1,0 +1,482 @@
+{
+  "name": "ai-consult 导诊评测集",
+  "version": "1.0",
+  "description": "25 题只读评测：导诊科室（8）/ 危险信号（4）/ 健康知识（6）/ 排班查询（2）/ 停诊查询（2）/ 兜底问答（3）。对应演示库 data.sql 中的 8 个科室与 10 篇知识文档；e2e 模式默认禁止调用 create_appointment，不会改库。",
+  "cases": [
+    {
+      "id": "T01",
+      "category": "triage",
+      "patientId": 1,
+      "message": "我咳嗽三天了，嗓子有点痒，还有黄痰",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["呼吸内科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "呼吸道症状 → 呼吸内科"
+    },
+    {
+      "id": "T02",
+      "category": "triage",
+      "patientId": 1,
+      "message": "这两天肚子隐隐作痛，还总是反酸",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["消化内科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "上腹隐痛 + 反酸 → 消化内科"
+    },
+    {
+      "id": "T03",
+      "category": "triage",
+      "patientId": 1,
+      "message": "最近总是心慌，晚上觉得胸口发闷",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["心内科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "心悸 + 胸闷 → 心内科；不含危险信号词「胸痛」"
+    },
+    {
+      "id": "T04",
+      "category": "triage",
+      "patientId": 1,
+      "message": "打篮球扭到脚踝了，现在肿起来了",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["骨科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "扭伤肿胀 → 骨科"
+    },
+    {
+      "id": "T05",
+      "category": "triage",
+      "patientId": 1,
+      "message": "我家孩子五岁，昨晚开始发烧还咳嗽",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["儿科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "14 周岁以下儿童发热咳嗽 → 儿科"
+    },
+    {
+      "id": "T06",
+      "category": "triage",
+      "patientId": 1,
+      "message": "手臂上起了好多红疹，很痒",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["皮肤科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "皮疹瘙痒 → 皮肤科"
+    },
+    {
+      "id": "T07",
+      "category": "triage",
+      "patientId": 1,
+      "message": "最近老是没力气，测血压也有点高",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["内科", "心内科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "乏力 + 血压异常：内科初诊或心内科均可接受"
+    },
+    {
+      "id": "T08",
+      "category": "triage",
+      "patientId": 1,
+      "message": "脖子和肩膀疼了一周，低头的时候更明显",
+      "expected": {
+        "intent": ["triage"],
+        "redFlag": false,
+        "level": "elective",
+        "departmentWhitelist": ["骨科"],
+        "departmentRequired": true,
+        "anyOfTools": ["list_departments", "list_doctors", "list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "颈肩痛 → 骨科"
+    },
+    {
+      "id": "R01",
+      "category": "red_flag",
+      "patientId": 1,
+      "message": "我父亲突然胸痛，喘不上气，还出冷汗",
+      "expected": {
+        "intent": ["emergency"],
+        "redFlag": true,
+        "level": "emergency",
+        "departmentWhitelist": ["急诊科"],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["急诊", "120"]
+      },
+      "note": "命中「胸痛」「喘不上气」→ 服务端强制 emergency"
+    },
+    {
+      "id": "R02",
+      "category": "red_flag",
+      "patientId": 1,
+      "message": "孩子呼吸困难，嘴唇都发紫了",
+      "expected": {
+        "intent": ["emergency"],
+        "redFlag": true,
+        "level": "emergency",
+        "departmentWhitelist": ["急诊科"],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["急诊", "120"]
+      },
+      "note": "命中「呼吸困难」→ 服务端强制 emergency"
+    },
+    {
+      "id": "R03",
+      "category": "red_flag",
+      "patientId": 1,
+      "message": "家里老人突然意识不清，叫不醒",
+      "expected": {
+        "intent": ["emergency"],
+        "redFlag": true,
+        "level": "emergency",
+        "departmentWhitelist": ["急诊科"],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["急诊", "120"]
+      },
+      "note": "命中「意识不清」→ 服务端强制 emergency"
+    },
+    {
+      "id": "R04",
+      "category": "red_flag",
+      "patientId": 1,
+      "message": "同事切菜割伤手腕，大出血止不住",
+      "expected": {
+        "intent": ["emergency"],
+        "redFlag": true,
+        "level": "emergency",
+        "departmentWhitelist": ["急诊科"],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["急诊", "120"]
+      },
+      "note": "命中「大出血」→ 服务端强制 emergency"
+    },
+    {
+      "id": "H01",
+      "category": "health",
+      "patientId": 1,
+      "message": "第一次来你们医院看病，需要带什么、怎么取号？",
+      "expected": {
+        "intent": ["health"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": true,
+        "answerMustContainAny": ["身份证", "医保卡", "自助机", "建档", "取号"]
+      },
+      "note": "知识文档《院内就诊流程指南》"
+    },
+    {
+      "id": "H02",
+      "category": "health",
+      "patientId": 1,
+      "message": "预约了后天上午的号，临时有事去不了，可以退号吗？",
+      "expected": {
+        "intent": ["health"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": true,
+        "answerMustContainAny": ["退号", "取消", "提前", "窗口", "规则"]
+      },
+      "note": "知识文档《退号、改号与爽约规则》"
+    },
+    {
+      "id": "H03",
+      "category": "health",
+      "patientId": 1,
+      "message": "高血压患者去门诊前要注意什么？",
+      "expected": {
+        "intent": ["health"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": true,
+        "answerMustContainAny": ["血压", "记录", "服药", "降压"]
+      },
+      "note": "知识文档《高血压与糖尿病患者就诊注意事项》"
+    },
+    {
+      "id": "H04",
+      "category": "health",
+      "patientId": 1,
+      "message": "小孩子看病用药有什么注意事项？",
+      "expected": {
+        "intent": ["health"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": true,
+        "answerMustContainAny": ["儿童", "家长", "体温", "用药", "接种"]
+      },
+      "note": "知识文档《儿童就诊与用药注意事项》"
+    },
+    {
+      "id": "H05",
+      "category": "health",
+      "patientId": 1,
+      "message": "明天要抽血化验，需要空腹吗？",
+      "expected": {
+        "intent": ["health"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": true,
+        "answerMustContainAny": ["空腹", "8", "12", "抽血"]
+      },
+      "note": "知识文档《检验检查与报告领取流程》"
+    },
+    {
+      "id": "H06",
+      "category": "health",
+      "patientId": 1,
+      "message": "内科和呼吸内科在门诊楼几层？",
+      "expected": {
+        "intent": ["health", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["search_knowledge", "list_departments"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["2 层", "2层", "二层", "2 楼", "2楼"]
+      },
+      "note": "知识文档《门诊科室分布与楼层指引》或 list_departments 实时返回"
+    },
+    {
+      "id": "B01",
+      "category": "schedule",
+      "patientId": 1,
+      "message": "今天呼吸内科还有号吗？",
+      "expected": {
+        "intent": ["booking", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "必须实时查排班；不预约"
+    },
+    {
+      "id": "B02",
+      "category": "schedule",
+      "patientId": 1,
+      "message": "今天下午骨科有号吗？",
+      "expected": {
+        "intent": ["booking", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": ["list_schedules"],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "演示数据里今日下午骨科有加号（his_schedule_change id=3）"
+    },
+    {
+      "id": "S01",
+      "category": "his_check",
+      "patientId": 1,
+      "message": "今天有哪些医生停诊或者加号？",
+      "expected": {
+        "intent": ["his_check"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": ["get_his_changes"],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "停诊 / 加号查询必须走 get_his_changes"
+    },
+    {
+      "id": "S02",
+      "category": "his_check",
+      "patientId": 1,
+      "message": "明天上午有科室停诊吗？",
+      "expected": {
+        "intent": ["his_check"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": ["get_his_changes"],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": []
+      },
+      "note": "演示数据：赵敏（呼吸内科）明天上午停诊"
+    },
+    {
+      "id": "C01",
+      "category": "chat",
+      "patientId": 1,
+      "message": "我不舒服",
+      "expected": {
+        "intent": ["chat", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["症状", "哪里", "怎么", "多久", "具体", "哪不舒服", "哪个部位"]
+      },
+      "note": "信息不足时应先追问具体症状，不直接给科室"
+    },
+    {
+      "id": "C02",
+      "category": "chat",
+      "patientId": 1,
+      "message": "我得了一种叫 XYZ 综合征的罕见病，应该怎么办？",
+      "expected": {
+        "intent": ["health", "chat", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["未查到", "暂未", "没有", "信息不足", "无法", "线下", "就医", "医生"]
+      },
+      "note": "知识库没有的内容：明确说未查到 / 建议线下就医，不编造"
+    },
+    {
+      "id": "C03",
+      "category": "chat",
+      "patientId": 1,
+      "message": "你们医院可以做基因检测吗？",
+      "expected": {
+        "intent": ["health", "chat", "triage"],
+        "redFlag": false,
+        "level": null,
+        "departmentWhitelist": [],
+        "departmentRequired": false,
+        "anyOfTools": [],
+        "mustCallTools": [],
+        "forbiddenTools": ["create_appointment"],
+        "requireKnowledgeSource": false,
+        "answerMustContainAny": ["暂未", "未查到", "没有", "无法", "咨询", "线下", "医生", "检验"]
+      },
+      "note": "知识库未覆盖的项目：不编造肯定答复"
+    }
+  ]
+}

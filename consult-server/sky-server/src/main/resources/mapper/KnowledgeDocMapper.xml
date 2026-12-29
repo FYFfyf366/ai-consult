@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.KnowledgeDocMapper">
+
+    <insert id="insert" parameterType="com.sky.entity.KnowledgeDoc" useGeneratedKeys="true" keyProperty="id">
+        insert into knowledge_doc (title, category, content, source, status, milvus_indexed, create_time, update_time)
+        values (#{title}, #{category}, #{content}, #{source}, #{status}, #{milvusIndexed}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.KnowledgeDoc">
+        update knowledge_doc
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="milvusIndexed != null">milvus_indexed = #{milvusIndexed},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from knowledge_doc where id = #{id}
+    </delete>
+
+    <select id="pageQuery" resultType="com.sky.entity.KnowledgeDoc">
+        select * from knowledge_doc
+        <where>
+            <!-- escape '!' 配合 Service 层的 SqlUtil.escapeLike，避免用户输入的 % _ 变成通配符 -->
+            <if test="title != null and title != ''">
+                and title like concat('%', #{title}, '%') escape '!'
+            </if>
+            <if test="category != null and category != ''">
+                and category = #{category}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <!-- 兜底检索：文档级关键词匹配，相关度在 Java 侧按命中词数计算 -->
+    <select id="searchByDoc" resultType="com.sky.vo.KnowledgeSearchVO">
+        select d.title as title, d.id as chunkId, d.content as content
+        from knowledge_doc d
+        where d.status = 'published'
+        and (
+        <foreach collection="tokens" item="token" separator=" or ">
+            (d.title like concat('%', #{token}, '%') escape '!'
+             or d.content like concat('%', #{token}, '%') escape '!')
+        </foreach>
+        )
+        order by d.id asc
+        limit #{limit}
+    </select>
+
+    <update id="updateMilvusIndexed">
+        update knowledge_doc
+        set milvus_indexed = #{indexed},
+            update_time = now()
+        where status = #{status}
+    </update>
+
+</mapper>
